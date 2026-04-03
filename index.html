@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Bookmarks</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue-50:  #eff6ff;
+      --blue-100: #dbeafe;
+      --blue-200: #bfdbfe;
+      --blue-400: #60a5fa;
+      --blue-500: #3b82f6;
+      --blue-600: #2563eb;
+      --blue-700: #1d4ed8;
+      --blue-900: #1e3a8a;
+      --red-500:  #ef4444;
+      --red-600:  #dc2626;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.06);
+      --shadow:    0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+      --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+      --shadow-lg: 0 10px 15px rgba(0,0,0,.1), 0 4px 6px rgba(0,0,0,.05);
+      --radius: 12px;
+      --radius-sm: 8px;
+
+      /* Light mode surfaces */
+      --bg:        #f9fafb;
+      --surface:   #ffffff;
+      --surface-2: #f3f4f6;
+      --border:    #e5e7eb;
+      --border-2:  #d1d5db;
+      --text:      #1f2937;
+      --text-2:    #374151;
+      --text-3:    #4b5563;
+      --text-4:    #6b7280;
+      --text-5:    #9ca3af;
+    }
+
+    /* ── Dark mode ── */
+    body.dark {
+      --bg:        #0f172a;
+      --surface:   #1e293b;
+      --surface-2: #1a2540;
+      --border:    #334155;
+      --border-2:  #475569;
+      --text:      #f1f5f9;
+      --text-2:    #e2e8f0;
+      --text-3:    #cbd5e1;
+      --text-4:    #94a3b8;
+      --text-5:    #64748b;
+      --blue-50:   #1e3a5f;
+      --blue-100:  #1e3a8a;
+      --shadow:    0 1px 3px rgba(0,0,0,.4), 0 1px 2px rgba(0,0,0,.3);
+      --shadow-lg: 0 10px 15px rgba(0,0,0,.4), 0 4px 6px rgba(0,0,0,.3);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background .2s, color .2s;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, var(--blue-700) 0%, var(--blue-500) 100%);
+      padding: 1.25rem 1.5rem 1.75rem;
+      text-align: center;
+      position: relative;
+    }
+    header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -.5px;
+    }
+    header p {
+      color: var(--blue-200);
+      margin-top: .4rem;
+      font-size: .95rem;
+    }
+
+    /* ── Dark mode toggle ── */
+    #dark-toggle {
+      position: absolute;
+      top: 1.1rem;
+      right: 1.25rem;
+      background: rgba(255,255,255,.15);
+      border: 1.5px solid rgba(255,255,255,.3);
+      color: #fff;
+      border-radius: 999px;
+      padding: .4rem .85rem;
+      font-size: .82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      transition: background .15s;
+      backdrop-filter: blur(4px);
+    }
+    #dark-toggle:hover { background: rgba(255,255,255,.25); }
+    #dark-toggle .icon { font-size: 1rem; line-height: 1; }
+
+    /* ── Main container ── */
+    main {
+      max-width: 1200px;
+      margin: 1.25rem auto 3rem;
+      padding: 0 1.25rem;
+    }
+
+    /* ── Add-bookmark card ── */
+    .add-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      padding: 1.75rem;
+      margin-bottom: 1.75rem;
+    }
+    .add-card h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-2);
+      margin-bottom: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .85rem;
+    }
+    .form-grid .full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--text-3);
+      margin-bottom: .3rem;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: .6rem .85rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: .95rem;
+      color: var(--text);
+      background: var(--surface-2);
+      transition: border-color .15s, box-shadow .15s, background .2s;
+      outline: none;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--blue-400);
+      box-shadow: 0 0 0 3px var(--blue-100);
+      background: var(--surface);
+    }
+    textarea { resize: vertical; min-height: 72px; }
+    select { cursor: pointer; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      padding: .65rem 1.3rem;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s;
+      font-family: inherit;
+    }
+    .btn-primary {
+      background: var(--blue-600);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--blue-700); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text-3);
+      border: 1.5px solid var(--border);
+    }
+    .btn-ghost:hover { background: var(--border); }
+
+    .form-actions {
+      margin-top: 1rem;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* ── Controls bar ── */
+    .controls {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 1.4rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+      align-items: center;
+    }
+    .search-wrap {
+      flex: 1;
+      min-width: 200px;
+      position: relative;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: .75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-5);
+      pointer-events: none;
+    }
+    .search-wrap input { padding-left: 2.4rem; }
+
+    /* ── Category pills ── */
+    .categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      align-items: center;
+    }
+    .pill {
+      padding: .38rem .9rem;
+      border-radius: 999px;
+      font-size: .82rem;
+      font-weight: 600;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-4);
+      cursor: pointer;
+      transition: all .15s;
+      font-family: inherit;
+    }
+    .pill:hover { border-color: var(--blue-400); color: var(--blue-400); }
+    .pill.active {
+      background: var(--blue-600);
+      border-color: var(--blue-600);
+      color: #fff;
+    }
+
+    /* ── Stats ── */
+    .stats {
+      font-size: .85rem;
+      color: var(--text-5);
+      padding: 0 .25rem .25rem;
+    }
+
+    /* ── Grid ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.1rem;
+    }
+
+    /* ── Bookmark card ── */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: .7rem;
+      transition: box-shadow .2s, transform .2s, background .2s;
+      position: relative;
+      border: 1.5px solid transparent;
+    }
+    .card:hover {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-2px);
+      border-color: var(--blue-100);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: .75rem;
+    }
+    .favicon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--blue-50);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+    .favicon img {
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+
+    .card-title-block { flex: 1; min-width: 0; }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-url {
+      font-size: .78rem;
+      color: var(--text-5);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: .15rem;
+    }
+
+    .card-category {
+      display: inline-block;
+      padding: .2rem .65rem;
+      border-radius: 999px;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .03em;
+      text-transform: uppercase;
+      background: var(--blue-50);
+      color: var(--blue-400);
+      border: 1px solid var(--blue-100);
+      align-self: flex-start;
+    }
+
+    .card-notes {
+      font-size: .85rem;
+      color: var(--text-4);
+      line-height: 1.5;
+      border-top: 1px solid var(--border);
+      padding-top: .6rem;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: .5rem;
+      margin-top: auto;
+      padding-top: .6rem;
+      border-top: 1px solid var(--border);
+    }
+    .btn-visit {
+      flex: 1;
+      background: var(--blue-600);
+      color: #fff;
+      text-decoration: none;
+      text-align: center;
+      border-radius: var(--radius-sm);
+      padding: .5rem;
+      font-size: .85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .35rem;
+      transition: background .15s;
+    }
+    .btn-visit:hover { background: var(--blue-700); }
+
+    .btn-edit, .btn-delete {
+      background: none;
+      border: 1.5px solid var(--border);
+      color: var(--text-5);
+      border-radius: var(--radius-sm);
+      padding: .5rem .65rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .15s;
+    }
+    .btn-edit:hover { background: var(--blue-50); border-color: var(--blue-400); color: var(--blue-600); }
+    .btn-delete:hover { background: #fff0f0; border-color: var(--red-500); color: var(--red-600); }
+    body.dark .btn-delete:hover { background: rgba(239,68,68,.15); }
+
+    /* ── Empty state ── */
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--text-5);
+    }
+    .empty svg { margin-bottom: 1rem; opacity: .4; }
+    .empty p { font-size: 1rem; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--text);
+      color: var(--surface);
+      padding: .75rem 1.2rem;
+      border-radius: var(--radius-sm);
+      font-size: .9rem;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity .25s, transform .25s;
+      z-index: 1000;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ── Modal overlay ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 500;
+      padding: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      padding: 1.75rem;
+      width: 100%;
+      max-width: 480px;
+      transform: translateY(12px) scale(.97);
+      transition: transform .2s;
+    }
+    .modal-overlay.open .modal {
+      transform: translateY(0) scale(1);
+    }
+    .modal h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-2);
+      margin-bottom: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .modal .form-actions {
+      gap: .6rem;
+      justify-content: flex-end;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      header h1 { font-size: 1.5rem; }
+      #dark-toggle span { display: none; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-grid .full { grid-column: 1; }
+      .controls { flex-direction: column; align-items: stretch; }
+      .search-wrap { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <button id="dark-toggle" aria-label="Toggle dark mode">
+    <span class="icon">🌙</span>
+    <span>Dark mode</span>
+  </button>
+  <h1>&#128278; My Bookmarks</h1>
+  <p>Your personal link dashboard</p>
+</header>
+
+<main>
+  <!-- Add bookmark form -->
+  <div class="add-card">
+    <h2>
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Add Bookmark
+    </h2>
+    <form id="bookmark-form">
+      <div class="form-grid">
+        <div>
+          <label for="f-title">Title</label>
+          <input id="f-title" type="text" placeholder="e.g. GitHub" required />
+        </div>
+        <div>
+          <label for="f-url">URL</label>
+          <input id="f-url" type="url" placeholder="https://..." required />
+        </div>
+        <div>
+          <label for="f-category">Category</label>
+          <input id="f-category" type="text" placeholder="e.g. Dev Tools" list="cat-list" required />
+          <datalist id="cat-list"></datalist>
+        </div>
+        <div>
+          <label for="f-notes">Notes (optional)</label>
+          <input id="f-notes" type="text" placeholder="Brief description..." />
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Save Bookmark
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <div class="search-wrap">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="search" type="search" placeholder="Search bookmarks…" />
+    </div>
+    <div class="categories" id="category-pills"></div>
+  </div>
+
+  <p class="stats" id="stats"></p>
+
+  <!-- Grid -->
+  <div class="grid" id="grid"></div>
+</main>
+
+<!-- Edit modal -->
+<div class="modal-overlay" id="edit-overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+    <h2 id="edit-title">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Edit Bookmark
+    </h2>
+    <form id="edit-form">
+      <input type="hidden" id="e-id" />
+      <div class="form-grid">
+        <div>
+          <label for="e-title">Title</label>
+          <input id="e-title" type="text" required />
+        </div>
+        <div>
+          <label for="e-url">URL</label>
+          <input id="e-url" type="url" required />
+        </div>
+        <div>
+          <label for="e-category">Category</label>
+          <input id="e-category" type="text" list="cat-list" required />
+        </div>
+        <div>
+          <label for="e-notes">Notes (optional)</label>
+          <input id="e-notes" type="text" placeholder="Brief description..." />
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" id="edit-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          Save Changes
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── Sample data ──────────────────────────────────────────────────────────
+  const SAMPLES = [
+    { id: uid(), title: "GitHub", url: "https://github.com", category: "Dev Tools", notes: "Code hosting & collaboration platform" },
+    { id: uid(), title: "MDN Web Docs", url: "https://developer.mozilla.org", category: "Dev Tools", notes: "The best web development reference" },
+    { id: uid(), title: "Stack Overflow", url: "https://stackoverflow.com", category: "Dev Tools", notes: "Community Q&A for developers" },
+    { id: uid(), title: "Hacker News", url: "https://news.ycombinator.com", category: "News", notes: "Tech news & discussions" },
+    { id: uid(), title: "The Verge", url: "https://theverge.com", category: "News", notes: "Technology, science, and culture" },
+    { id: uid(), title: "Figma", url: "https://figma.com", category: "Design", notes: "Collaborative interface design tool" },
+    { id: uid(), title: "Dribbble", url: "https://dribbble.com", category: "Design", notes: "Design inspiration & community" },
+    { id: uid(), title: "YouTube", url: "https://youtube.com", category: "Entertainment", notes: "Video streaming platform" },
+    { id: uid(), title: "Notion", url: "https://notion.so", category: "Productivity", notes: "All-in-one workspace & notes" },
+    { id: uid(), title: "Linear", url: "https://linear.app", category: "Productivity", notes: "Issue tracking for modern teams" },
+  ];
+
+  // ── State ────────────────────────────────────────────────────────────────
+  const STORAGE_KEY = "my-bookmarks-v1";
+  const DARK_KEY    = "my-bookmarks-dark";
+  let bookmarks = load();
+  let activeCategory = "All";
+  let searchQuery = "";
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    save(SAMPLES);
+    return SAMPLES;
+  }
+
+  function save(data) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2);
+  }
+
+  // ── Dark mode ────────────────────────────────────────────────────────────
+  const toggle = document.getElementById("dark-toggle");
+
+  function applyDark(dark) {
+    document.body.classList.toggle("dark", dark);
+    toggle.querySelector(".icon").textContent = dark ? "☀️" : "🌙";
+    toggle.querySelector("span:last-child").textContent = dark ? "Light mode" : "Dark mode";
+    localStorage.setItem(DARK_KEY, dark ? "1" : "0");
+  }
+
+  // Load saved preference (or use system preference as default)
+  const savedDark = localStorage.getItem(DARK_KEY);
+  if (savedDark !== null) {
+    applyDark(savedDark === "1");
+  } else {
+    applyDark(window.matchMedia("(prefers-color-scheme: dark)").matches);
+  }
+
+  toggle.addEventListener("click", () => {
+    applyDark(!document.body.classList.contains("dark"));
+  });
+
+  // ── Helpers ──────────────────────────────────────────────────────────────
+  function categories() {
+    return ["All", ...new Set(bookmarks.map(b => b.category).sort())];
+  }
+
+  function filtered() {
+    const q = searchQuery.toLowerCase();
+    return bookmarks.filter(b => {
+      const matchSearch = !q ||
+        b.title.toLowerCase().includes(q) ||
+        b.category.toLowerCase().includes(q) ||
+        (b.notes || "").toLowerCase().includes(q);
+      const matchCat = activeCategory === "All" || b.category === activeCategory;
+      return matchSearch && matchCat;
+    });
+  }
+
+  function domain(url) {
+    try { return new URL(url).hostname; } catch { return ""; }
+  }
+
+  function faviconUrl(url) {
+    const d = domain(url);
+    return d ? `https://www.google.com/s2/favicons?domain=${d}&sz=64` : "";
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // ── Render ───────────────────────────────────────────────────────────────
+  function render() {
+    renderPills();
+    renderGrid();
+    updateDatalist();
+  }
+
+  function renderPills() {
+    const container = document.getElementById("category-pills");
+    container.innerHTML = categories().map(cat => `
+      <button class="pill ${cat === activeCategory ? "active" : ""}" data-cat="${cat}">${cat}</button>
+    `).join("");
+  }
+
+  function renderGrid() {
+    const list = filtered();
+    const grid = document.getElementById("grid");
+    const stats = document.getElementById("stats");
+
+    stats.textContent = list.length === bookmarks.length
+      ? `${bookmarks.length} bookmark${bookmarks.length !== 1 ? "s" : ""}`
+      : `${list.length} of ${bookmarks.length} bookmarks`;
+
+    if (list.length === 0) {
+      grid.innerHTML = `
+        <div class="empty">
+          <svg width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <p>No bookmarks found.</p>
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = list.map(b => {
+      const fav = faviconUrl(b.url);
+      const notesHtml = b.notes
+        ? `<div class="card-notes">${escHtml(b.notes)}</div>`
+        : "";
+      return `
+        <div class="card" data-id="${b.id}">
+          <div class="card-top">
+            <div class="favicon">
+              ${fav ? `<img src="${fav}" alt="" onerror="this.parentNode.textContent='🔗'" />` : "🔗"}
+            </div>
+            <div class="card-title-block">
+              <div class="card-title" title="${escHtml(b.title)}">${escHtml(b.title)}</div>
+              <div class="card-url">${escHtml(domain(b.url))}</div>
+            </div>
+          </div>
+          <span class="card-category">${escHtml(b.category)}</span>
+          ${notesHtml}
+          <div class="card-actions">
+            <a class="btn-visit" href="${escHtml(b.url)}" target="_blank" rel="noopener">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              Visit
+            </a>
+            <button class="btn-edit" title="Edit" data-edit="${b.id}">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+            <button class="btn-delete" title="Delete" data-del="${b.id}">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            </button>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  function updateDatalist() {
+    const dl = document.getElementById("cat-list");
+    const cats = [...new Set(bookmarks.map(b => b.category))].sort();
+    dl.innerHTML = cats.map(c => `<option value="${escHtml(c)}">`).join("");
+  }
+
+  // ── Toast ────────────────────────────────────────────────────────────────
+  let toastTimer;
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+  }
+
+  // ── Edit modal ───────────────────────────────────────────────────────────
+  const overlay = document.getElementById("edit-overlay");
+
+  function openEdit(id) {
+    const b = bookmarks.find(x => x.id === id);
+    if (!b) return;
+    document.getElementById("e-id").value       = b.id;
+    document.getElementById("e-title").value    = b.title;
+    document.getElementById("e-url").value      = b.url;
+    document.getElementById("e-category").value = b.category;
+    document.getElementById("e-notes").value    = b.notes || "";
+    overlay.classList.add("open");
+    document.getElementById("e-title").focus();
+  }
+
+  function closeEdit() {
+    overlay.classList.remove("open");
+  }
+
+  document.getElementById("edit-cancel").addEventListener("click", closeEdit);
+
+  // Close on backdrop click
+  overlay.addEventListener("click", e => {
+    if (e.target === overlay) closeEdit();
+  });
+
+  // Close on Escape
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && overlay.classList.contains("open")) closeEdit();
+  });
+
+  document.getElementById("edit-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const id       = document.getElementById("e-id").value;
+    const title    = document.getElementById("e-title").value.trim();
+    const url      = document.getElementById("e-url").value.trim();
+    const category = document.getElementById("e-category").value.trim();
+    const notes    = document.getElementById("e-notes").value.trim();
+    if (!title || !url || !category) return;
+
+    const idx = bookmarks.findIndex(b => b.id === id);
+    if (idx !== -1) {
+      bookmarks[idx] = { id, title, url, category, notes };
+      save(bookmarks);
+      closeEdit();
+      render();
+      toast("Bookmark updated!");
+    }
+  });
+
+  // ── Event listeners ──────────────────────────────────────────────────────
+
+  // Add form submit
+  document.getElementById("bookmark-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const title    = document.getElementById("f-title").value.trim();
+    const url      = document.getElementById("f-url").value.trim();
+    const category = document.getElementById("f-category").value.trim();
+    const notes    = document.getElementById("f-notes").value.trim();
+    if (!title || !url || !category) return;
+
+    bookmarks.unshift({ id: uid(), title, url, category, notes });
+    save(bookmarks);
+
+    if (activeCategory !== "All" && activeCategory !== category) {
+      activeCategory = "All";
+    }
+
+    e.target.reset();
+    render();
+    toast("Bookmark saved!");
+  });
+
+  // Search
+  document.getElementById("search").addEventListener("input", e => {
+    searchQuery = e.target.value;
+    renderGrid();
+  });
+
+  // Category pills (event delegation)
+  document.getElementById("category-pills").addEventListener("click", e => {
+    const btn = e.target.closest(".pill");
+    if (!btn) return;
+    activeCategory = btn.dataset.cat;
+    renderPills();
+    renderGrid();
+  });
+
+  // Grid actions (event delegation)
+  document.getElementById("grid").addEventListener("click", e => {
+    const editBtn = e.target.closest("[data-edit]");
+    if (editBtn) { openEdit(editBtn.dataset.edit); return; }
+
+    const delBtn = e.target.closest("[data-del]");
+    if (delBtn) {
+      bookmarks = bookmarks.filter(b => b.id !== delBtn.dataset.del);
+      save(bookmarks);
+      render();
+      toast("Bookmark deleted.");
+    }
+  });
+
+  // ── Init ─────────────────────────────────────────────────────────────────
+  render();
+</script>
+</body>
+</html>
